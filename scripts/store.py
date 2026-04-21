@@ -665,11 +665,11 @@ def findings_from_report(
         findings.append(finding)
         seen_urls.add(candidate.url)
     
-    # Phase 2: Add HN/PM items not already captured in ranked candidates
-    for source_name in ["hackernews", "polymarket"]:
-        if source_name not in report.items_by_source:
-            continue
-        for item in report.items_by_source[source_name]:
+    # Phase 2: Add items from every source not already captured in ranked candidates.
+    # Originally limited to HN/PM, but that silently dropped reddit/x (and others)
+    # when ranked_candidates was empty — e.g., rerank disabled or an upstream failure.
+    for source_name, items in report.items_by_source.items():
+        for item in items:
             if item.url in seen_urls:
                 continue  # Already captured with rich data
             findings.append({
